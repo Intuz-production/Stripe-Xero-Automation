@@ -1,0 +1,735 @@
+{
+  "id": "4g1pXgbPGt6bazko",
+  "meta": {
+    "instanceId": "a5925672c1c1d5613a7bfd347269edc98458b5a7e08f0bf7445ee5349c8e0d91"
+  },
+  "name": "Sync Stripe refunds to Xero journals and send dispute alerts to Slack",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "6661b926-79d0-44d0-8eac-504e40ee2cec",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -48,
+        0
+      ],
+      "parameters": {
+        "width": 480,
+        "height": 896,
+        "content": "## Stripe refunds and disputes to Xero and Slack\n\n### How it works\n\nThis workflow listens for Stripe refund and dispute events, enriches them with Stripe charge/invoice data, and routes them to the appropriate accounting or notification path. Successful refunds are mapped with tax configuration, checked against existing Xero manual journals to avoid duplicates, then either posted to Xero or reported in Slack as a duplicate. Stripe disputes generate a Slack alert, and a separate error trigger reports workflow failures to Slack.\n\n### Setup steps\n\n- Configure Stripe trigger credentials and subscribe the refund trigger to the relevant refund succeeded event, and the dispute trigger to dispute created events.\n- Add Stripe API authentication for the HTTP Request nodes that retrieve charges and invoices.\n- Configure the Data Table used by Get Tax Config with the tax/account mapping expected by the Map Refund code node.\n- Set up Xero OAuth credentials and tenant details for the manual journal lookup and posting HTTP Request nodes.\n- Connect Slack credentials and set the target channels for duplicate refund alerts, dispute alerts, and failure alerts.\n- Review the code nodes to ensure field names, currency handling, journal narration, and Slack message formatting match your Stripe, Xero, and accounting conventions.\n\n### Customization\n\nYou can adjust the tax mapping table, Xero account codes, duplicate detection logic, and Slack channels/messages to match different regions, entities, or escalation rules."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "d8c9fd30-e2fd-4e38-9486-b57563bcb471",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        512,
+        0
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 688,
+        "height": 432,
+        "content": "## Receive refund webhook\n\nCaptures Stripe refund events, normalizes the payload, and gates processing so only successful refunds continue through the refund accounting path."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "0213edaf-ee3a-4fc0-a4e1-ecc028c25d20",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1232,
+        128
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 864,
+        "height": 304,
+        "content": "## Enrich refund details\n\nRetrieves the related Stripe charge and invoice, loads tax configuration, and maps the refund into a structured format for Xero processing."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "796db370-985b-42c4-b451-5a33f9917b73",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1312,
+        464
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 640,
+        "height": 320,
+        "content": "## Check existing journal\n\nQueries Xero manual journals and evaluates whether the refund has already been recorded, providing the idempotency decision for the downstream branches."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "352c1453-04be-4ca0-a1f1-63d2e1515269",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2128,
+        48
+      ],
+      "parameters": {
+        "color": 7,
+        "height": 368,
+        "content": "## Handle duplicate refund\n\nSends a Slack notification when the refund journal already exists, preventing a duplicate Xero posting from being created."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "47bb75c6-2590-42c6-accd-6f35bf3fb995",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2128,
+        448
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 416,
+        "height": 304,
+        "content": "## Create Xero refund journal\n\nBuilds the Xero manual journal payload for a new refund and posts it to Xero."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "d4c6ee51-18d6-4a40-891e-ab22bafcfede",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        720,
+        864
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 528,
+        "height": 352,
+        "content": "## Receive dispute webhook\n\nCaptures Stripe dispute creation events and retrieves the associated charge details needed for the alert."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "04240902-d258-450f-9718-95ec28e8bf84",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1280,
+        912
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 416,
+        "height": 304,
+        "content": "## Send dispute alert\n\nFormats the dispute information and posts it to Slack for visibility and follow-up."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "0ece89c0-a146-4b5c-9429-cc0832d63c3a",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        672,
+        464
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 496,
+        "height": 336,
+        "content": "## Report workflow failures\n\nCatches workflow errors from the error trigger and sends a Slack failure alert to support operational monitoring."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "705af966-c7ac-4640-b8bc-89ce16171e2c",
+      "name": "When Refund Triggered",
+      "type": "n8n-nodes-base.stripeTrigger",
+      "position": [
+        560,
+        128
+      ],
+      "webhookId": "88d79352-f6d1-4a39-b61e-254eee317e23",
+      "parameters": {
+        "events": [
+          "charge.refunded"
+        ]
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "8e06f87a-6a54-40e7-b8d6-29e760da0fb9",
+      "name": "Process Refund Data",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        832,
+        256
+      ],
+      "parameters": {
+        "jsCode": "const event = $input.first().json;\nconst obj = event.data.object;\nconst refund = obj.object === 'refund' ? obj : (obj.refunds && obj.refunds.data && obj.refunds.data[0]);\nif (!refund) throw new Error('No refund found on event ' + event.type);\nreturn [{ json: {\n  refundId: refund.id,\n  chargeId: refund.charge,\n  status: refund.status,\n  amount: refund.amount,\n  currency: refund.currency,\n  created: refund.created\n} }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "4fe8354f-d194-4be3-ab43-68bf0206dda6",
+      "name": "Check Refund Status",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1056,
+        256
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 1,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "succeeded"
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "72d961fe-0b15-4c74-8c65-2887d40a897b",
+      "name": "Fetch Charge Details",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1280,
+        256
+      ],
+      "parameters": {
+        "url": "=https://api.stripe.com/v1/charges/{{ $('Process Refund Data').first().json.chargeId }}",
+        "options": {},
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "stripeApi"
+      },
+      "typeVersion": 4.5
+    },
+    {
+      "id": "23b84e15-4b8e-49fd-8597-137b76feba95",
+      "name": "Fetch Stripe Invoice",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1504,
+        256
+      ],
+      "parameters": {
+        "url": "=https://api.stripe.com/v1/invoices/{{ $json.invoice }}",
+        "options": {},
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "stripeApi"
+      },
+      "typeVersion": 4.5
+    },
+    {
+      "id": "1c338e8f-8cd7-4629-b0d9-360b2711b16f",
+      "name": "Retrieve Tax Configuration",
+      "type": "n8n-nodes-base.dataTable",
+      "position": [
+        1728,
+        256
+      ],
+      "parameters": {
+        "operation": "get",
+        "returnAll": true,
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_N8N_DATA_TABLE_ID"
+        }
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "b8ae9f16-21c3-48c2-bbd4-0a4976efb96f",
+      "name": "Map Refund to Xero",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1952,
+        256
+      ],
+      "parameters": {
+        "jsCode": "const refund = $('Process Refund Data').first().json;\nconst inv = $('Fetch Stripe Invoice').first().json;\nconst charge = $('Fetch Charge Details').first().json;\nif (!charge.invoice) throw new Error('Charge ' + refund.chargeId + ' has no invoice. Refund not posted.');\nconst country = (inv.customer_address && inv.customer_address.country) || '';\nconst row = $input.all().map(i => i.json).find(r => String(r.country || '').toUpperCase() === country.toUpperCase());\nif (!row) throw new Error('No tax mapping for country ' + country);\nconst zeroDecimal = ['BIF','CLP','DJF','GNF','ISK','JPY','KMF','KRW','PYG','RWF','UGX','VND','VUV','XAF','XOF','XPF'];\nconst currency = refund.currency.toUpperCase();\nconst divisor = zeroDecimal.includes(currency) ? 1 : 100;\nreturn [{ json: {\n  refundId: refund.refundId,\n  chargeId: refund.chargeId,\n  currency: currency,\n  amountMajor: refund.amount / divisor,\n  date: new Date(refund.created * 1000).toISOString().slice(0, 10),\n  tenantId: row.xero_tenant_id,\n  clearingAccount: row.clearing_account,\n  revenueAccount: row.revenue_account\n} }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "cd0f45ee-a968-4767-971f-836637b02a5b",
+      "name": "Fetch Xero Manual Journals",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1360,
+        624
+      ],
+      "parameters": {
+        "url": "https://api.xero.com/api.xro/2.0/ManualJournals",
+        "options": {},
+        "sendHeaders": true,
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xero-tenant-id",
+              "value": "={{ $('Map Refund to Xero').first().json.tenantId }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "nodeCredentialType": "xeroOAuth2Api"
+      },
+      "typeVersion": 4.5
+    },
+    {
+      "id": "ce07d96f-eead-4b24-aa15-8b323d7ef064",
+      "name": "Validate Journal Presence",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1584,
+        624
+      ],
+      "parameters": {
+        "jsCode": "const refundId = $('Map Refund to Xero').first().json.refundId;\nconst journals = $input.first().json.ManualJournals || [];\nconst found = journals.some(j => String(j.Narration || '').indexOf(refundId) !== -1);\nreturn [{ json: { found: found, refundId: refundId } }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "d8766cf9-c742-44c5-a4d2-7864e197aa6b",
+      "name": "If Journal Already Exists",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1808,
+        624
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 1,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.found }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "88dcbe5f-64b7-4951-913c-3917667d645c",
+      "name": "Notify Duplicate Refund on Slack",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        2176,
+        256
+      ],
+      "webhookId": "95aa113c-4aed-4733-b922-79e098426878",
+      "parameters": {
+        "text": "=Skipped: refund {{ $json.refundId }} is already recorded in Xero. No changes made.",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#your-alert-channel"
+        },
+        "otherOptions": {}
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "9e660aa0-85f8-4a9d-b696-c9270348d046",
+      "name": "Create Refund Journal Entry",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2176,
+        576
+      ],
+      "parameters": {
+        "jsCode": "const map = $('Map Refund to Xero').first().json;\nconst body = { ManualJournals: [{\n  Narration: 'Stripe refund ' + map.refundId + ' for ' + map.chargeId,\n  Date: map.date,\n  Status: 'POSTED',\n  LineAmountTypes: 'NoTax',\n  JournalLines: [\n    { LineAmount: map.amountMajor, AccountCode: map.revenueAccount, Description: 'Refund ' + map.refundId },\n    { LineAmount: -map.amountMajor, AccountCode: map.clearingAccount, Description: 'Refund ' + map.refundId }\n  ]\n}] };\nreturn [{ json: { journalBody: body, tenantId: map.tenantId } }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "b99da102-1531-4599-a852-08c6aceaed68",
+      "name": "Send Refund Journal to Xero",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2400,
+        576
+      ],
+      "parameters": {
+        "url": "https://api.xero.com/api.xro/2.0/ManualJournals",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "={{ JSON.stringify($('Create Refund Journal Entry').first().json.journalBody) }}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xero-tenant-id",
+              "value": "={{ $('Create Refund Journal Entry').first().json.tenantId }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "nodeCredentialType": "xeroOAuth2Api"
+      },
+      "typeVersion": 4.5
+    },
+    {
+      "id": "50293802-b8a6-49a6-87d7-fa31bd730a5b",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "position": [
+        720,
+        624
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "01a89f94-7adc-4c98-ad99-1d6507d54370",
+      "name": "Notify Failure on Slack",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        1024,
+        640
+      ],
+      "webhookId": "c0accf33-38bb-49d3-ab09-594bed5b61fe",
+      "parameters": {
+        "text": "=Stripe refund sync failed at {{ $json.execution.lastNodeExecuted }}: {{ $json.execution.error.message }} (execution {{ $json.execution.id }})",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#your-alert-channel"
+        },
+        "otherOptions": {}
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "96dcd5c0-dc2d-4b5d-aa30-f25a0ddf583c",
+      "name": "When Dispute Triggered",
+      "type": "n8n-nodes-base.stripeTrigger",
+      "position": [
+        768,
+        992
+      ],
+      "webhookId": "15b3b01e-6924-4a3c-ae41-3be520aec539",
+      "parameters": {
+        "events": [
+          "charge.dispute.created"
+        ]
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "bd3008b7-778a-468e-826a-9072158964d3",
+      "name": "Retrieve Dispute Charge",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1104,
+        1040
+      ],
+      "parameters": {
+        "url": "=https://api.stripe.com/v1/charges/{{ $('When Dispute Triggered').first().json.data.object.charge }}",
+        "options": {},
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "stripeApi"
+      },
+      "typeVersion": 4.5
+    },
+    {
+      "id": "ef3e7182-10ad-4e4d-bd83-8f601bfb9dad",
+      "name": "Prepare Dispute Alert",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1328,
+        1040
+      ],
+      "parameters": {
+        "jsCode": "const d = $('When Dispute Triggered').first().json.data.object;\nconst ch = $input.first().json;\nconst zeroDecimal = ['BIF','CLP','DJF','GNF','ISK','JPY','KMF','KRW','PYG','RWF','UGX','VND','VUV','XAF','XOF','XPF'];\nconst currency = d.currency.toUpperCase();\nconst divisor = zeroDecimal.includes(currency) ? 1 : 100;\nconst amount = (d.amount / divisor).toFixed(divisor === 1 ? 0 : 2);\nconst billing = ch.billing_details || {};\nconst customer = billing.name || billing.email || 'Unknown customer';\nconst dueMs = d.evidence_details.due_by * 1000;\nconst due = new Date(dueMs).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });\nconst daysLeft = Math.ceil((dueMs - Date.now()) / 86400000);\nconst deadline = daysLeft < 0 ? 'PASSED (' + due + ' IST)' : due + ' IST (' + daysLeft + ' days left)';\nconst nl = '\\n';\nconst text = ':warning: *Stripe dispute opened*' + nl +\n  'Amount: ' + currency + ' ' + amount + nl +\n  'Customer: ' + customer + nl +\n  'Reason: ' + d.reason + nl +\n  'Evidence deadline: ' + deadline + nl +\n  'Charge: ' + d.charge + nl +\n  'Dispute: https://dashboard.stripe.com/disputes/' + d.id;\nreturn [{ json: { text: text } }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "8af61bca-2812-4f67-97a4-ed8e637f15cd",
+      "name": "Send Dispute Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        1552,
+        1040
+      ],
+      "webhookId": "22c4c5ca-10a4-4e64-9dee-99123c769032",
+      "parameters": {
+        "text": "={{ $json.text }}",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#your-alert-channel"
+        },
+        "otherOptions": {}
+      },
+      "typeVersion": 2.3
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "versionId": "ecbdda80-995c-47a3-a7ba-24299ab7f43b",
+  "nodeGroups": [
+    {
+      "id": "429fb597-60b6-429b-a5dc-0e9737aea28d",
+      "name": "Refund validation and lookups",
+      "nodeIds": [
+        "8e06f87a-6a54-40e7-b8d6-29e760da0fb9",
+        "4fe8354f-d194-4be3-ab43-68bf0206dda6",
+        "72d961fe-0b15-4c74-8c65-2887d40a897b",
+        "23b84e15-4b8e-49fd-8597-137b76feba95",
+        "1c338e8f-8cd7-4629-b0d9-360b2711b16f",
+        "b8ae9f16-21c3-48c2-bbd4-0a4976efb96f"
+      ],
+      "description": "Checks the refund, loads the Stripe charge and invoice, and maps the Xero tenant and accounts"
+    },
+    {
+      "id": "e919d95a-1713-403a-a2f1-9483dfad7546",
+      "name": "Xero journal and duplicate check",
+      "nodeIds": [
+        "cd0f45ee-a968-4767-971f-836637b02a5b",
+        "ce07d96f-eead-4b24-aa15-8b323d7ef064",
+        "d8766cf9-c742-44c5-a4d2-7864e197aa6b",
+        "88dcbe5f-64b7-4951-913c-3917667d645c",
+        "9e660aa0-85f8-4a9d-b696-c9270348d046",
+        "b99da102-1531-4599-a852-08c6aceaed68"
+      ],
+      "description": "Searches existing Xero journals for the refund ID, alerts on duplicates, and posts the refund journal"
+    },
+    {
+      "id": "b083ec55-d5f6-495b-8766-03eef09c78dc",
+      "name": "Dispute alert",
+      "nodeIds": [
+        "bd3008b7-778a-468e-826a-9072158964d3",
+        "ef3e7182-10ad-4e4d-bd83-8f601bfb9dad",
+        "8af61bca-2812-4f67-97a4-ed8e637f15cd"
+      ],
+      "description": "Loads the disputed charge and posts the dispute details to Slack"
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Notify Failure on Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Refund to Xero": {
+      "main": [
+        [
+          {
+            "node": "Fetch Xero Manual Journals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Refund Status": {
+      "main": [
+        [
+          {
+            "node": "Fetch Charge Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Refund Data": {
+      "main": [
+        [
+          {
+            "node": "Check Refund Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Charge Details": {
+      "main": [
+        [
+          {
+            "node": "Fetch Stripe Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Stripe Invoice": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Tax Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Dispute Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Dispute Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Refund Triggered": {
+      "main": [
+        [
+          {
+            "node": "Process Refund Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Dispute Triggered": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Dispute Charge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Dispute Charge": {
+      "main": [
+        [
+          {
+            "node": "Prepare Dispute Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Journal Already Exists": {
+      "main": [
+        [
+          {
+            "node": "Notify Duplicate Refund on Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Refund Journal Entry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Journal Presence": {
+      "main": [
+        [
+          {
+            "node": "If Journal Already Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Xero Manual Journals": {
+      "main": [
+        [
+          {
+            "node": "Validate Journal Presence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Tax Configuration": {
+      "main": [
+        [
+          {
+            "node": "Map Refund to Xero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Refund Journal Entry": {
+      "main": [
+        [
+          {
+            "node": "Send Refund Journal to Xero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
