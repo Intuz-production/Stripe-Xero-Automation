@@ -46,7 +46,7 @@ You need credentials for Stripe (API key), Xero (OAuth2), and Slack (channel acc
 
 ## Related n8n templates from Intuz
 
-- [Google and Facebook sign in using firebase authentication](https://github.com/Intuz-production/Firebase-authenticaiton-android)
+- [Google and Facebook sign in using firebase authentication](https://github.com/Intuz-production/Firebase-Authentication-Android)
 - [Option to select multiple option from table view](https://github.com/Intuz-production/Multiple-Selection-iOS)
 - [NodeJs API Validator](https://github.com/Intuz-production/validate-required-nodejs)
 
