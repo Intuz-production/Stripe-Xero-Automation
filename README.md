@@ -1,16 +1,11 @@
-*Intuz — Your automation partner, one workflow at a time.*
-
-<p align="center">
-  <picture>
-    <img alt="Banner Image" src="https://github.com/user-attachments/assets/210f97fc-0fce-404a-b647-7dfe1302cd37" />
-  </picture>
-</p>
-
-[Intuz](https://www.intuz.com) helps organizations orchestrate AI, automation, and enterprise systems through scalable workflows. Our repository showcases proven implementations across healthcare, operations, customer support, document processing, sales, and back-office functions, enabling teams to accelerate automation initiatives without starting from scratch.
-
-[N8N Creator](https://n8n.io/creators/intuz/) · [AI Consulting](https://www.intuz.com/ai-transformation-services/) · [AI Workflow Automation](https://www.intuz.com/workflow-automation-services/) · [For Custom Workflow Automation](https://www.intuz.com/get-started/)
-
 # Sync Stripe refunds to Xero and send dispute alerts with Slack
+
+An n8n workflow that syncs successful Stripe refunds to Xero as manual journals using country-based mappings and sends Slack alerts for duplicates, disputes, and sync failures.
+
+**Import this workflow:** [n8n.io template](https://n8n.io/workflows/22206-sync-stripe-refunds-to-xero-and-send-dispute-alerts-with-slack/) · [workflow.json](workflow.json)  
+**Built by [Intuz](https://www.intuz.com/n8n-workflow-automation-templates/)**, n8n Creator. Need it customized? [Talk to us](https://www.intuz.com/get-started/).
+
+![Sync Stripe refunds to Xero and send dispute alerts with Slack workflow in the n8n editor](workflow-canvas.png)
 
 ## Quick overview
 
@@ -46,21 +41,28 @@ You need credentials for Stripe (API key), Xero (OAuth2), and Slack (channel acc
 
 ## Related n8n templates from Intuz
 
-- [Google and Facebook sign in using firebase authentication](https://github.com/Intuz-production/Firebase-Authentication-Android)
-- [Option to select multiple option from table view](https://github.com/Intuz-production/Multiple-Selection-iOS)
-- [NodeJs API Validator](https://github.com/Intuz-production/validate-required-nodejs)
+- [Collect Xero invoice payments with Stripe Payment Links via WhatsApp](https://github.com/Intuz-production/Xero-Invoice-Payment-Automation)
+- [Send tiered overdue invoice reminders with Xero, Gmail, Slack, and Google Sheets](https://github.com/Intuz-production/Automate-Overdue-Payments)
+- [Automate QuickBooks sales receipts & customer creation from Stripe payments](https://github.com/Intuz-production/Stripe-to-QuickBooks-automation)
 
 [See all of Intuz's free n8n templates](https://www.intuz.com/n8n-workflow-automation-templates/)
 
-## Connect with us
+## About Intuz
+
+<p align="center">
+  <img alt="Intuz: your automation partner, one workflow at a time" src="https://github.com/user-attachments/assets/210f97fc-0fce-404a-b647-7dfe1302cd37" />
+</p>
 
 Intuz is a USA-based AI & workflow automation company with 16+ years of experience building custom AI-enabled workflow automations for SMBs and Enterprises, specializing in agentic AI, LLM integrations, and CRM/ERP sync across Healthcare, FinTech, eCommerce, Manufacturing, and Real Estate.
 
-* **Website:** [https://www.intuz.com](https://www.intuz.com)
-* **Email:** [getstarted@intuz.com](mailto:getstarted@intuz.com)
-* **LinkedIn:** https://www.linkedin.com/company/intuz/
-* **Get Started:** https://n8n.partnerlinks.io/intuz
+- [Free n8n workflow templates from Intuz](https://www.intuz.com/n8n-workflow-automation-templates/)
+- [Intuz on n8n.io](https://n8n.io/creators/intuz/)
+- [Workflow automation services](https://www.intuz.com/workflow-automation-services/)
+- [AI consulting company](https://www.intuz.com/ai-transformation-services/)
+- [Try n8n Cloud](https://n8n.partnerlinks.io/intuz)
+- Email: [getstarted@intuz.com](mailto:getstarted@intuz.com)
+- LinkedIn: [linkedin.com/company/intuz](https://www.linkedin.com/company/intuz/)
 
-## For Custom Workflow Automation
+## Need a custom workflow?
 
-[Click here - Get Started](https://www.intuz.com/get-started/)
+[Talk to Intuz about a custom n8n or AI workflow](https://www.intuz.com/get-started/)
