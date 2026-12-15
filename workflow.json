@@ -3,7 +3,7 @@
   "meta": {
     "instanceId": "a5925672c1c1d5613a7bfd347269edc98458b5a7e08f0bf7445ee5349c8e0d91"
   },
-  "name": "Sync Stripe refunds to Xero journals and send dispute alerts to Slack",
+  "name": "Sync Stripe refunds to Xero and send dispute alerts with Slack",
   "tags": [],
   "nodes": [
     {
